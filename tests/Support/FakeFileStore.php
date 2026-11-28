@@ -15,8 +15,7 @@ class FakeFileStore extends ApplicantFileStore
 
     public function put(string $companyCode, string $applicantId, string $type, string $binary, string $extension = 'webp'): string
     {
-        $folder = self::storageFolder($companyCode);
-        $path = "Applicants/{$folder}/{$applicantId}/{$type}-test.{$extension}";
+        $path = "Applicants/{$companyCode}/{$applicantId}/{$type}-test.{$extension}";
         $this->stored[] = compact('path', 'binary', 'extension');
 
         return $path;

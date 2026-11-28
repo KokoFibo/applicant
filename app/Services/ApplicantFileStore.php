@@ -8,18 +8,7 @@ use Illuminate\Support\Str;
 
 class ApplicantFileStore
 {
-    private const COMPANY_FOLDERS = [
-        'payroll' => 'factory',
-        'salary' => 'office',
-    ];
-
     private ?Filesystem $disk = null;
-
-    /** Company code tetap dipakai aplikasi, tetapi folder S3 memakai nama operasional. */
-    public static function storageFolder(string $companyCode): string
-    {
-        return self::COMPANY_FOLDERS[strtolower($companyCode)] ?? strtolower($companyCode);
-    }
 
     public function disk(): Filesystem
     {
@@ -41,8 +30,7 @@ class ApplicantFileStore
     public function put(string $companyCode, string $applicantId, string $type, string $binary, string $extension = 'webp'): string
     {
         $extension = in_array(strtolower($extension), ['webp', 'pdf'], true) ? strtolower($extension) : 'webp';
-        $folder = self::storageFolder($companyCode);
-        $path = "Applicants/{$folder}/{$applicantId}/{$type}-" . Str::lower(Str::random(20)) . ".{$extension}";
+        $path = "Applicants/{$companyCode}/{$applicantId}/{$type}-" . Str::lower(Str::random(20)) . ".{$extension}";
 
         // ACL hanya dikirim untuk mode 'public'. Mode 'private' dan 'public-policy' tidak mengirim ACL,
         // sehingga juga cocok untuk bucket S3 baru yang ACL-nya dinonaktifkan (bawaan AWS).
