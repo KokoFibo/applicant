@@ -21,8 +21,8 @@ class CompanySeeder extends Seeder
         Storage::disk('public')->put('company-logos/default.png', file_get_contents(__DIR__ . '/assets/logo.png'));
 
         $companies = [
-            ['code' => 'payroll', 'name' => 'Yifang Factory', 'domain' => 'factory-applicant.yifang.co.id'], // sesuai input: "payrolll" (3 huruf l). Perbaiki jika salah ketik.
-            ['code' => 'salary',  'name' => 'Yifang Office',  'domain' => 'office-applicant.yifang.co.id'],
+            ['code' => 'factory', 'name' => 'Yifang Factory', 'domain' => 'factory-applicant.yifang.co.id'], // sesuai input: "payrolll" (3 huruf l). Perbaiki jika salah ketik.
+            ['code' => 'office',  'name' => 'Yifang Office',  'domain' => 'office-applicant.yifang.co.id'],
             ['code' => 'sti',     'name' => 'PT Sinar Textile Indonesia',     'domain' => 'sti-applicant.yifang.co.id'],
             ['code' => 'bai',     'name' => 'PT Bintang Anggun Indonesia',     'domain' => 'bai-applicant.yifang.co.id'],
         ];

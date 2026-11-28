@@ -84,15 +84,15 @@ class ApplicantFileStoreTest extends TestCase
         ];
     }
 
-    #[DataProvider('companyFolders')]
-    public function test_company_codes_are_mapped_to_operational_s3_folders(string $companyCode, string $expectedFolder): void
+    #[DataProvider('companyCodes')]
+    public function test_company_code_from_database_is_used_verbatim_in_the_s3_path(string $companyCode): void
     {
         config(['applicant.file_visibility' => 'private']);
 
         $disk = $this->disk();
         $disk->shouldReceive('put')->once()
             ->with(
-                Mockery::on(fn ($path) => str_starts_with($path, "Applicants/{$expectedFolder}/AP1/ktp-")),
+                Mockery::on(fn ($path) => str_starts_with($path, "Applicants/{$companyCode}/AP1/ktp-")),
                 'BINARY',
                 []
             )
@@ -100,16 +100,18 @@ class ApplicantFileStoreTest extends TestCase
 
         $path = (new StubDiskStore($disk))->put($companyCode, 'AP1', 'ktp', 'BINARY');
 
-        $this->assertStringStartsWith("Applicants/{$expectedFolder}/AP1/ktp-", $path);
+        $this->assertStringStartsWith("Applicants/{$companyCode}/AP1/ktp-", $path);
     }
 
-    public static function companyFolders(): array
+    public static function companyCodes(): array
     {
         return [
-            'payroll becomes factory' => ['payroll', 'factory'],
-            'salary becomes office' => ['salary', 'office'],
-            'sti stays sti' => ['sti', 'sti'],
-            'bai stays bai' => ['bai', 'bai'],
+            'factory' => ['factory'],
+            'office' => ['office'],
+            'sti' => ['sti'],
+            'bai' => ['bai'],
+            'payroll follows database if still present' => ['payroll'],
+            'salary follows database if still present' => ['salary'],
         ];
     }
 
