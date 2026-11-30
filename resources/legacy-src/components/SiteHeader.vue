@@ -5,6 +5,10 @@ import BrandMark from './BrandMark.vue'
 import LanguageToggle from './LanguageToggle.vue'
 import { t } from '@/i18n'
 
+defineProps({
+  logoSize: { type: Number, default: 32 },
+})
+
 const auth = useAuthStore()
 const router = useRouter()
 
@@ -18,7 +22,7 @@ async function logout() {
   <header class="sticky top-0 z-20 border-b border-graphite-200 bg-white/95 backdrop-blur">
     <div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-3 sm:h-16 sm:px-6">
       <RouterLink :to="{ name: 'home' }" class="rounded-md" :aria-label="t('common.home')">
-        <BrandMark :size="32" compact-on-mobile />
+        <BrandMark :size="logoSize" compact-on-mobile />
       </RouterLink>
 
       <nav class="flex items-center gap-2" :aria-label="t('common.mainMenu')">

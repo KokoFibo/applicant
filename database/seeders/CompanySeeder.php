@@ -17,8 +17,14 @@ class CompanySeeder extends Seeder
 {
     public function run(): void
     {
-        // Logo bawaan (logo PT Yifang C.M.E) dipakai sementara oleh semua perusahaan
-        Storage::disk('public')->put('company-logos/default.png', file_get_contents(__DIR__ . '/assets/logo.png'));
+        // Fallback ini hanya untuk development. Di production, logo perusahaan
+        // harus tersedia sebagai company-logos/{code}.png.
+        if (app()->environment('local')) {
+            Storage::disk('public')->put(
+                'company-logos/default.png',
+                file_get_contents(__DIR__ . '/assets/logo.png')
+            );
+        }
 
         $companies = [
             ['code' => 'factory', 'name' => 'Yifang Factory', 'domain' => 'factory-applicant.yifang.co.id'], // sesuai input: "payrolll" (3 huruf l). Perbaiki jika salah ketik.
@@ -28,9 +34,18 @@ class CompanySeeder extends Seeder
         ];
 
         foreach ($companies as $i => $c) {
+            $logoPath = "company-logos/{$c['code']}.png";
+            $logoSource = __DIR__ . "/assets/{$c['code']}.png";
+
+            // Salin bila file tersedia. Jika belum ada, tetap simpan path ke
+            // database agar logo dapat ditambahkan manual ke storage VPS.
+            if (is_file($logoSource)) {
+                Storage::disk('public')->put($logoPath, file_get_contents($logoSource));
+            }
+
             $company = Company::updateOrCreate(
                 ['code' => $c['code']],
-                ['name' => $c['name'], 'primary_color' => '#C42A27', 'logo_path' => 'company-logos/default.png']
+                ['name' => $c['name'], 'primary_color' => '#C42A27', 'logo_path' => $logoPath]
             );
 
             // Domain utama dan varian www. Keduanya diarahkan ke perusahaan yang sama.
