@@ -26,7 +26,7 @@ class UploadAndEmailTest extends TestCase
         $store = new FakeFileStore();
         $this->app->instance(ApplicantFileStore::class, $store);
 
-        $response = $this->actingAs($user, 'applicant')->post(
+        $response = $this->actingAsApplicant($user)->post(
             'http://alpha.test/api/documents',
             [
                 'type' => 'ktp',
@@ -45,7 +45,7 @@ class UploadAndEmailTest extends TestCase
         $this->assertStringEndsWith('.pdf', $record->filename);
         $this->assertSame('pdf', $store->stored[0]['extension']);
 
-        $this->actingAs($user, 'applicant')
+        $this->actingAsApplicant($user)
             ->get('http://alpha.test' . $response->json('file.url'))
             ->assertOk()
             ->assertHeader('content-type', 'application/pdf')

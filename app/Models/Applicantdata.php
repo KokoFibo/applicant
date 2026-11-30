@@ -14,6 +14,17 @@ class Applicantdata extends Authenticatable implements MustVerifyEmail
 {
     use Notifiable;
 
+    /** Status proses rekrutmen, terpisah dari kolom `status` yang menandai formulir sudah dikirim. */
+    public const RECRUITMENT_STATUSES = [
+        'applied'   => 'Dilamar',
+        'screening' => 'Screening',
+        'interview' => 'Wawancara',
+        'offered'   => 'Penawaran',
+        'hired'     => 'Diterima',
+        'rejected'  => 'Ditolak',
+        'withdrawn' => 'Mengundurkan Diri',
+    ];
+
     protected $table = 'applicantdatas';
 
     protected $fillable = [
@@ -24,13 +35,16 @@ class Applicantdata extends Authenticatable implements MustVerifyEmail
         'nama_contact_darurat_2', 'contact_darurat_2', 'hubungan_2',
         'jenis_identitas', 'no_identitas', 'alamat_identitas', 'alamat_tinggal_sekarang',
         'pendidikan', 'jurusan', 'nama_kampus',
+        'recruitment_status',
     ];
 
     protected $hidden = ['password', 'remember_token'];
 
     protected $casts = [
-        'email_verified_at' => 'datetime',
-        'tgl_lahir'         => 'date:Y-m-d',
+        'email_verified_at'  => 'datetime',
+        'tgl_lahir'          => 'date:Y-m-d',
+        'recruitment_status' => 'string',
+        'auth_version'       => 'integer',
     ];
 
     public function company()
@@ -41,6 +55,12 @@ class Applicantdata extends Authenticatable implements MustVerifyEmail
     public function files()
     {
         return $this->hasMany(Applicantfile::class, 'id_karyawan', 'applicant_id');
+    }
+
+    public function recruitmentStatusLabel(): string
+    {
+        return self::RECRUITMENT_STATUSES[$this->recruitment_status]
+            ?? ($this->recruitment_status ?: self::RECRUITMENT_STATUSES['applied']);
     }
 
     /** Data profil (tanpa password) untuk dikirim ke frontend. */

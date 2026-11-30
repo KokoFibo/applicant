@@ -5,10 +5,12 @@ namespace Tests\Feature;
 use App\Http\Middleware\AdminApiToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Tests\Concerns\CreatesTenants;
 use Tests\TestCase;
 
 class AdminApiAccessTest extends TestCase
 {
+    use CreatesTenants;
     use RefreshDatabase;
 
     private const TOKEN = 'token-rahasia-untuk-tes';
@@ -107,5 +109,33 @@ class AdminApiAccessTest extends TestCase
         $this->good('http://alpha.test/api/admin/meta')->assertStatus(404);
         $this->good('http://api.admin.test/api/admin/meta')->assertOk();
         $this->bad('http://api.admin.test/api/admin/meta')->assertStatus(401);
+    }
+
+    public function test_recruitment_status_is_filterable_exposed_and_exported(): void
+    {
+        $company = $this->makeCompany('alpha', 'alpha.test');
+        $applicant = $this->makeApplicant($company, 'kandidat@mail.test');
+        $applicant->forceFill([
+            'status'             => 1,
+            'recruitment_status' => 'interview',
+        ])->save();
+
+        $this->good('/api/admin/meta')
+            ->assertOk()
+            ->assertJsonFragment(['value' => 'interview', 'label' => 'Wawancara']);
+
+        $this->good('/api/admin/applicants?recruitment_status=interview')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.recruitment_status', 'interview')
+            ->assertJsonPath('data.0.recruitment_status_label', 'Wawancara');
+
+        $export = $this->withHeader('Authorization', 'Bearer ' . self::TOKEN)
+            ->get('/api/admin/applicants/export?recruitment_status=interview')
+            ->assertOk();
+
+        $csv = $export->streamedContent();
+        $this->assertStringContainsString('Status Rekrutmen', $csv);
+        $this->assertStringContainsString('Wawancara', $csv);
     }
 }

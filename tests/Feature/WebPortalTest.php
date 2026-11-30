@@ -42,7 +42,7 @@ class WebPortalTest extends TestCase
     {
         $applicant = $this->makeApplicant($this->company);
 
-        $this->actingAs($applicant, 'applicant')
+        $this->actingAsApplicant($applicant)
             ->putJson('http://localhost/api/profile/pribadi', [
                 'nama' => 'Budi Santoso',
                 'hp' => '081234567890',

@@ -23,7 +23,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class ApplicantAdminController extends Controller
 {
-    private const FACETS = ['gender', 'agama', 'etnis', 'pendidikan', 'status_pernikahan', 'golongan_darah', 'ptkp'];
+    private const FACETS = ['gender', 'agama', 'etnis', 'pendidikan', 'status_pernikahan', 'golongan_darah', 'ptkp', 'recruitment_status'];
     private const SORTS  = ['created_at', 'nama', 'email', 'tgl_lahir', 'etnis', 'pendidikan', 'status'];
     private const TZ     = 'Asia/Jakarta';
 
@@ -168,6 +168,8 @@ class ApplicantAdminController extends Controller
             'jurusan'        => $a->jurusan,
             'nama_kampus'    => $a->nama_kampus,
             'status'         => (int) $a->status,
+            'recruitment_status'       => $a->recruitment_status ?: 'applied',
+            'recruitment_status_label' => $a->recruitmentStatusLabel(),
             'email_verified' => $a->email_verified_at !== null,
             'files_count'    => (int) ($a->files_count ?? 0),
             'created_at'     => $a->created_at?->toIso8601String(),
@@ -198,15 +200,22 @@ class ApplicantAdminController extends Controller
         foreach (self::FACETS as $facet) {
             $facets[$facet] = array_map(fn ($r) => [
                 'value' => $r['label'],
-                'label' => $facet === 'ptkp' ? ($ptkp[$r['label']] ?? $r['label']) : $r['label'],
+                'label' => match ($facet) {
+                    'ptkp' => $ptkp[$r['label']] ?? $r['label'],
+                    'recruitment_status' => Applicantdata::RECRUITMENT_STATUSES[$r['label']] ?? $r['label'],
+                    default => $r['label'],
+                },
                 'n'     => $r['n'],
             ], $this->groupCounts($facet));
         }
 
         return response()->json([
-            'companies'  => Company::orderBy('name')->get(['code', 'name'])->map(fn ($c) => ['code' => $c->code, 'name' => $c->name])->values(),
-            'unassigned' => Applicantdata::whereNull('company_id')->count(),
-            'facets'     => $facets,
+            'companies'            => Company::orderBy('name')->get(['code', 'name'])->map(fn ($c) => ['code' => $c->code, 'name' => $c->name])->values(),
+            'unassigned'           => Applicantdata::whereNull('company_id')->count(),
+            'facets'               => $facets,
+            'recruitment_statuses' => collect(Applicantdata::RECRUITMENT_STATUSES)
+                ->map(fn ($label, $value) => ['value' => $value, 'label' => $label])
+                ->values(),
         ]);
     }
 
@@ -247,6 +256,10 @@ class ApplicantAdminController extends Controller
                 'gender'            => $this->groupCounts('gender', 4),
                 'agama'             => $this->groupCounts('agama', 8),
                 'status_pernikahan' => $this->groupCounts('status_pernikahan', 6),
+                'recruitment_status' => array_map(fn ($r) => [
+                    'label' => Applicantdata::RECRUITMENT_STATUSES[$r['label']] ?? $r['label'],
+                    'n'     => $r['n'],
+                ], $this->groupCounts('recruitment_status', 10)),
             ],
         ]);
     }
@@ -321,9 +334,9 @@ class ApplicantAdminController extends Controller
             'Pendidikan', 'Jurusan', 'Sekolah/Kampus', 'Jenis Identitas', 'No. Identitas',
             'Alamat Identitas', 'Alamat Tinggal',
             'Kontak Darurat 1', 'No. Kontak 1', 'Hubungan 1', 'Kontak Darurat 2', 'No. Kontak 2', 'Hubungan 2',
-            'Status', 'Email Terverifikasi', 'Jumlah Dokumen', 'Terdaftar (WIB)',
+            'Status Formulir', 'Status Rekrutmen', 'Email Terverifikasi', 'Jumlah Dokumen', 'Terdaftar (WIB)',
         ];
-        $statusLabel = [0 => 'Belum dikirim', 1 => 'Sudah dikirim', 2 => 'Diterima'];
+        $statusLabel = [0 => 'Belum dikirim', 1 => 'Sudah dikirim'];
 
         $cell = function ($v): string {
             $v = (string) ($v ?? '');
@@ -359,6 +372,7 @@ class ApplicantAdminController extends Controller
                     $a->nama_contact_darurat, $a->contact_darurat_1, $a->hubungan_1,
                     $a->nama_contact_darurat_2, $a->contact_darurat_2, $a->hubungan_2,
                     $statusLabel[(int) $a->status] ?? (string) $a->status,
+                    $a->recruitmentStatusLabel(),
                     $a->email_verified_at ? 'Ya' : 'Tidak',
                     $a->files_count ?? 0,
                     $a->created_at?->copy()->setTimezone(self::TZ)->format('Y-m-d H:i'),
