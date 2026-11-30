@@ -25,7 +25,7 @@ const steps = computed(() => [
 
 <template>
   <div class="flex min-h-screen flex-col">
-    <SiteHeader />
+    <SiteHeader :logo-size="48" />
 
     <main class="flex-1">
       <section class="relative overflow-hidden bg-white">
