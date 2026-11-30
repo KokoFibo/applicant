@@ -107,9 +107,9 @@ class TenantIsolationTest extends TestCase
     {
         $user = $this->makeApplicant($this->alpha);
 
-        $this->actingAs($user, 'applicant')->getJson('http://alpha.test/api/profile')->assertOk();
+        $this->actingAsApplicant($user)->getJson('http://alpha.test/api/profile')->assertOk();
 
-        $this->actingAs($user, 'applicant')->getJson('http://beta.test/api/profile')->assertStatus(401);
+        $this->actingAsApplicant($user)->getJson('http://beta.test/api/profile')->assertStatus(401);
     }
 
     public function test_email_verification_link_is_scoped_to_its_company(): void
@@ -159,6 +159,41 @@ class TenantIsolationTest extends TestCase
         $this->assertTrue(Hash::check('OldPass123', $inBeta->fresh()->password));
     }
 
+    public function test_password_reset_invalidates_existing_sessions(): void
+    {
+        $user = $this->makeApplicant($this->alpha, 'sesi@mail.test', password: 'OldPass123');
+        $this->postJson('http://alpha.test/api/login', [
+            'email'    => $user->email,
+            'password' => 'OldPass123',
+        ])->assertOk();
+        $this->assertSame(0, session('applicant.auth_version'));
+        $this->getJson('http://alpha.test/api/profile')->assertOk();
+
+        $token = str_repeat('b', 64);
+        DB::table('applicant_password_resets')->insert([
+            'applicant_data_id' => $user->id,
+            'token_hash'        => hash('sha256', $token),
+            'created_at'        => now(),
+        ]);
+
+        $this->postJson('http://alpha.test/api/reset-password', [
+            'token'                 => $token,
+            'email'                 => $user->email,
+            'password'              => 'NewPass123',
+            'password_confirmation' => 'NewPass123',
+        ])->assertOk();
+
+        $this->assertSame(1, $user->fresh()->auth_version);
+        $this->assertSame(0, session('applicant.auth_version'));
+        $this->getJson('http://alpha.test/api/profile')->assertStatus(401);
+
+        $this->postJson('http://alpha.test/api/login', [
+            'email'    => $user->email,
+            'password' => 'NewPass123',
+        ])->assertOk();
+        $this->getJson('http://alpha.test/api/profile')->assertOk();
+    }
+
     // ---------- Dokumen ----------
 
     public function test_document_list_contains_only_the_owners_files(): void
@@ -170,7 +205,7 @@ class TenantIsolationTest extends TestCase
         $mine   = $this->makeFile($me);
         $others = [$this->makeFile($colleague), $this->makeFile($outsider)];
 
-        $response = $this->actingAs($me, 'applicant')->getJson('http://alpha.test/api/documents')->assertOk();
+        $response = $this->actingAsApplicant($me)->getJson('http://alpha.test/api/documents')->assertOk();
 
         $response->assertJsonCount(1, 'files');
         $response->assertJsonPath('files.0.id', $mine->id);
@@ -186,11 +221,11 @@ class TenantIsolationTest extends TestCase
         $outsider  = $this->makeApplicant($this->beta, 'luar@mail.test');
 
         foreach ([$this->makeFile($colleague), $this->makeFile($outsider)] as $foreign) {
-            $this->actingAs($me, 'applicant')
+            $this->actingAsApplicant($me)
                 ->deleteJson("http://alpha.test/api/documents/{$foreign->id}")
                 ->assertStatus(404);
 
-            $this->actingAs($me, 'applicant')
+            $this->actingAsApplicant($me)
                 ->postJson("http://alpha.test/api/documents/{$foreign->id}/replace")
                 ->assertStatus(404);
 
@@ -205,7 +240,7 @@ class TenantIsolationTest extends TestCase
         $me   = $this->makeApplicant($this->alpha);
         $file = $this->makeFile($me);
 
-        $this->actingAs($me, 'applicant')
+        $this->actingAsApplicant($me)
             ->deleteJson("http://alpha.test/api/documents/{$file->id}")
             ->assertOk();
 
@@ -223,12 +258,12 @@ class TenantIsolationTest extends TestCase
         $this->makeFile($inAlpha, 'skck');
         $this->makeFile($inBeta, 'skck');
 
-        $this->actingAs($inAlpha, 'applicant')->getJson('http://alpha.test/api/documents')
+        $this->actingAsApplicant($inAlpha)->getJson('http://alpha.test/api/documents')
             ->assertOk()
             ->assertJsonCount(1, 'files')
             ->assertJsonPath('files.0.type', 'ktp');
 
-        $this->actingAs($inBeta, 'applicant')->getJson('http://beta.test/api/documents')
+        $this->actingAsApplicant($inBeta)->getJson('http://beta.test/api/documents')
             ->assertOk()
             ->assertJsonCount(1, 'files')
             ->assertJsonPath('files.0.type', 'skck');

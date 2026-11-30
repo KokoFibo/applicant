@@ -3,9 +3,9 @@ import laravel from 'laravel-vite-plugin'
 import vue from '@vitejs/plugin-vue'
 
 export default defineConfig({
-    // The frontend does not consume VITE_* secrets. Keep Vite from reading the
-    // private backend .env file and bundle exposed values into client assets.
-    envDir: 'resources/js',
+    // The frontend does not consume VITE_* variables. Keep env loading pointed at
+    // an empty frontend directory so the private backend .env is never read.
+    envDir: 'resources',
     plugins: [
         laravel({
             input: ['resources/legacy-src/main.js'],

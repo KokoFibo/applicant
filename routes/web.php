@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\MetaController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\TenantController;
 use App\Http\Middleware\AdminApiToken;
+use App\Http\Middleware\EnsureApplicantSessionVersion;
 use App\Http\Middleware\EnsureSameCompany;
 use App\Http\Middleware\ResolveCompany;
 use App\Models\CompanyDomain;
@@ -44,7 +45,7 @@ Route::prefix('api')->middleware(ResolveCompany::class)->group(function () {
     Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1');
 
     // Perlu login
-    Route::middleware(['auth:applicant', EnsureSameCompany::class])->group(function () {
+    Route::middleware(['auth:applicant', EnsureSameCompany::class, EnsureApplicantSessionVersion::class])->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
 
         Route::get('/profile', [ProfileController::class, 'show']);

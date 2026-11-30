@@ -29,7 +29,6 @@ async function submit() {
   errors.value = {}
   message.value = ''
   unverified.value = false
-  resendInfo.value = ''
   loading.value = true
   try {
     await auth.login(form.email, form.password)

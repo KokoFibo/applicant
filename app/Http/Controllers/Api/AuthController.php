@@ -133,6 +133,7 @@ class AuthController extends Controller
         RateLimiter::clear($key);
         Auth::guard('applicant')->login($user);
         $request->session()->regenerate();
+        $request->session()->put('applicant.auth_version', (int) $user->auth_version);
 
         return response()->json(['user' => $user->profilePayload()]);
     }
@@ -240,17 +241,20 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['email' => ['Tautan reset tidak valid atau sudah kedaluwarsa. Minta tautan baru.']]);
         }
 
-        $user->forceFill([
-            'password'       => Hash::make($data['password']),
-            'remember_token' => Str::random(60),
-        ]);
-        // Pemilik email terbukti dari link reset, jadi email dianggap terverifikasi.
-        if (! $user->hasVerifiedEmail()) {
-            $user->email_verified_at = now();
-        }
-        $user->save();
+        DB::transaction(function () use ($user, $data): void {
+            $user->forceFill([
+                'password'       => Hash::make($data['password']),
+                'remember_token' => Str::random(60),
+            ]);
+            // Pemilik email terbukti dari link reset, jadi email dianggap terverifikasi.
+            if (! $user->hasVerifiedEmail()) {
+                $user->email_verified_at = now();
+            }
+            $user->save();
+            $user->increment('auth_version');
 
-        DB::table('applicant_password_resets')->where('applicant_data_id', $user->id)->delete();
+            DB::table('applicant_password_resets')->where('applicant_data_id', $user->id)->delete();
+        });
 
         return response()->json(['message' => 'Password berhasil diubah. Silakan login.']);
     }
