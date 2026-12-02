@@ -8,6 +8,7 @@ export const SECTIONS = [
     description: 'Isi sesuai KTP atau paspor Anda.',
     fields: [
       { name: 'nama', label: 'Nama lengkap', type: 'text', autocomplete: 'name', span: 2 },
+      { name: 'nama_ibu_kandung', label: 'Nama ibu kandung', type: 'text', span: 2 },
       { name: 'hp', label: 'No. HP / WhatsApp', type: 'tel', autocomplete: 'tel', placeholder: '0812xxxxxxxx' },
       { name: 'telp', label: 'No. telepon', type: 'tel', placeholder: 'Telepon rumah atau kantor' },
       { name: 'tempat_lahir', label: 'Tempat lahir', type: 'text' },
