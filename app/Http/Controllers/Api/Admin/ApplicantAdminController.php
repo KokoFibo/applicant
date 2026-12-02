@@ -167,6 +167,7 @@ class ApplicantAdminController extends Controller
             'pendidikan'     => $a->pendidikan,
             'jurusan'        => $a->jurusan,
             'nama_kampus'    => $a->nama_kampus,
+            'no_npwp'        => $a->no_npwp,
             'nama_bank'      => $a->nama_bank,
             'nomor_rekening' => $a->nomor_rekening,
             'status'         => (int) $a->status,
@@ -333,7 +334,7 @@ class ApplicantAdminController extends Controller
         $headers = [
             'Perusahaan', 'Nama', 'Email', 'No. HP', 'No. Telepon', 'Tempat Lahir', 'Tanggal Lahir', 'Umur',
             'Jenis Kelamin', 'Status Pernikahan', 'Gol. Darah', 'Agama', 'Etnis', 'PTKP',
-            'Bank', 'Nomor Rekening',
+            'NPWP', 'Bank', 'Nomor Rekening',
             'Pendidikan', 'Jurusan', 'Sekolah/Kampus', 'Jenis Identitas', 'No. Identitas',
             'Alamat Identitas', 'Alamat Tinggal',
             'Kontak Darurat 1', 'No. Kontak 1', 'Hubungan 1', 'Kontak Darurat 2', 'No. Kontak 2', 'Hubungan 2',
@@ -370,7 +371,7 @@ class ApplicantAdminController extends Controller
                 fputcsv($out, array_map($cell, [
                     $a->company?->name, $a->nama, $a->email, $a->hp, $a->telp, $a->tempat_lahir,
                     $birth?->toDateString(), $birth?->age, $a->gender, $a->status_pernikahan, $a->golongan_darah,
-                    $a->agama, $a->etnis, $a->ptkp, $a->nama_bank, $a->nomor_rekening,
+                    $a->agama, $a->etnis, $a->ptkp, $a->no_npwp, $a->nama_bank, $a->nomor_rekening,
                     $a->pendidikan, $a->jurusan, $a->nama_kampus,
                     $a->jenis_identitas, $a->no_identitas, $a->alamat_identitas, $a->alamat_tinggal_sekarang,
                     $a->nama_contact_darurat, $a->contact_darurat_1, $a->hubungan_1,

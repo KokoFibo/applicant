@@ -9,7 +9,7 @@ class ApplicantRules
     public const SECTIONS = ['pribadi', 'kontak', 'identitas', 'pendidikan'];
 
     public const FIELDS = [
-        'pribadi'    => ['nama', 'hp', 'telp', 'tempat_lahir', 'tgl_lahir', 'gender', 'status_pernikahan', 'golongan_darah', 'agama', 'etnis', 'ptkp', 'nama_bank', 'nomor_rekening'],
+        'pribadi'    => ['nama', 'hp', 'telp', 'tempat_lahir', 'tgl_lahir', 'gender', 'status_pernikahan', 'golongan_darah', 'agama', 'etnis', 'ptkp', 'no_npwp', 'nama_bank', 'nomor_rekening'],
         'kontak'     => ['nama_contact_darurat', 'contact_darurat_1', 'hubungan_1', 'nama_contact_darurat_2', 'contact_darurat_2', 'hubungan_2'],
         'identitas'  => ['jenis_identitas', 'no_identitas', 'alamat_identitas', 'alamat_tinggal_sekarang'],
         'pendidikan' => ['pendidikan', 'jurusan', 'nama_kampus'],
@@ -46,7 +46,8 @@ class ApplicantRules
                 'agama'             => ['required', Rule::in(self::values('agama'))],
                 'etnis'             => ['required', Rule::in(self::values('etnis'))],
                 'ptkp'              => ['required', Rule::in(self::values('ptkp'))],
-                'nomor_rekening'    => ['nullable', 'digits:16'],
+                'no_npwp'           => ['nullable', 'digits:16'],
+                'nomor_rekening'    => ['nullable', 'digits:15'],
             ],
             'kontak' => [
                 'nama_contact_darurat'   => $name,
@@ -160,7 +161,7 @@ class ApplicantRules
             'jenis_identitas' => 'Jenis identitas', 'no_identitas' => 'No. identitas',
             'alamat_identitas' => 'Alamat sesuai identitas', 'alamat_tinggal_sekarang' => 'Alamat tinggal sekarang',
             'pendidikan' => 'Pendidikan terakhir', 'jurusan' => 'Jurusan', 'nama_kampus' => 'Nama sekolah/kampus',
-            'nomor_rekening' => 'Nomor rekening',
+            'no_npwp' => 'Nomor NPWP', 'nomor_rekening' => 'Nomor rekening',
             'file' => 'File', 'type' => 'Jenis dokumen',
         ];
     }
