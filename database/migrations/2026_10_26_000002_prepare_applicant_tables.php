@@ -16,7 +16,7 @@ return new class extends Migration
         'nama', 'hp', 'tempat_lahir', 'gender', 'status_pernikahan', 'golongan_darah',
         'agama', 'etnis', 'nama_contact_darurat', 'nama_contact_darurat_2',
         'contact_darurat_1', 'contact_darurat_2', 'hubungan_1', 'hubungan_2',
-        'jenis_identitas', 'no_identitas', 'alamat_identitas', 'alamat_tinggal_sekarang',
+        'jenis_identitas', 'alamat_identitas', 'alamat_tinggal_sekarang',
     ];
 
     public function up(): void
@@ -35,10 +35,13 @@ return new class extends Migration
                 $t->date('tgl_lahir')->nullable();
                 foreach (['gender', 'status_pernikahan', 'golongan_darah', 'agama', 'etnis',
                           'nama_contact_darurat', 'nama_contact_darurat_2', 'contact_darurat_1', 'contact_darurat_2',
-                          'hubungan_1', 'hubungan_2', 'jenis_identitas', 'no_identitas',
+                          'hubungan_1', 'hubungan_2', 'jenis_identitas',
                           'alamat_identitas', 'alamat_tinggal_sekarang'] as $c) {
                     $t->string($c)->nullable();
                 }
+                $t->text('no_identitas')->nullable();
+                $t->string('nama_bank')->nullable();
+                $t->text('nomor_rekening')->nullable();
                 $t->string('ptkp', 100)->nullable();
                 $t->integer('status')->default(0);
                 $t->timestamps();
@@ -63,6 +66,7 @@ return new class extends Migration
             foreach ($this->varchar255 as $col) {
                 DB::statement("ALTER TABLE `applicantdatas` MODIFY `{$col}` VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL");
             }
+            DB::statement('ALTER TABLE `applicantdatas` MODIFY `no_identitas` TEXT NULL');
             DB::statement('ALTER TABLE `applicantdatas` MODIFY `tgl_lahir` DATE NULL');
             // 0 = baru register / belum submit, 1 = data sudah disubmit
             DB::statement('ALTER TABLE `applicantdatas` MODIFY `status` INT NOT NULL DEFAULT 0');
@@ -77,6 +81,12 @@ return new class extends Migration
             }
             if (! Schema::hasColumn('applicantdatas', 'remember_token')) {
                 $table->rememberToken();
+            }
+            if (! Schema::hasColumn('applicantdatas', 'nama_bank')) {
+                $table->string('nama_bank')->nullable();
+            }
+            if (! Schema::hasColumn('applicantdatas', 'nomor_rekening')) {
+                $table->text('nomor_rekening')->nullable();
             }
         });
 
@@ -121,7 +131,7 @@ return new class extends Migration
             }
         });
         Schema::table('applicantdatas', function (Blueprint $table) {
-            foreach (['company_id', 'email_verified_at'] as $col) {
+            foreach (['company_id', 'email_verified_at', 'nama_bank', 'nomor_rekening'] as $col) {
                 if (Schema::hasColumn('applicantdatas', $col)) {
                     $table->dropColumn($col);
                 }

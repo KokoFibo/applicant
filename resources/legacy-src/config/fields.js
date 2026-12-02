@@ -23,6 +23,7 @@ export const SECTIONS = [
         // Pelamar perempuan: otomatis TK/0 dan tidak bisa diganti (juga dipaksa di server)
         lockIf: { field: 'gender', value: 'Perempuan', set: 'TK0', note: 'Untuk pelamar perempuan, status PTKP otomatis TK/0.' },
       },
+      { name: 'nomor_rekening', label: 'Nomor rekening BRI', type: 'text', inputmode: 'numeric', maxlength: 16, optional: true, hint: 'Opsional. Jika diisi, harus tepat 16 digit angka.' },
     ],
   },
   {
