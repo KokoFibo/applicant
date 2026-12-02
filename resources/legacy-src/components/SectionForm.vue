@@ -18,6 +18,13 @@ const visibleFields = computed(() =>
 
 // Field yang dikunci berdasarkan field lain (mis. PTKP untuk pelamar perempuan)
 const isLocked = (f) => !!f.lockIf && props.form[f.lockIf.field] === f.lockIf.value
+const normalizeInputValue = (f) => {
+  if (f.inputmode !== 'numeric') return
+
+  props.form[f.name] = String(props.form[f.name] ?? '')
+    .replace(/\D/g, '')
+    .slice(0, f.maxlength ?? 16)
+}
 watchEffect(() => {
   for (const f of props.fields) {
     if (isLocked(f)) props.form[f.name] = f.lockIf.set
@@ -82,9 +89,11 @@ watchEffect(() => {
             :autocomplete="f.autocomplete"
             :placeholder="fieldText(f, 'placeholder')"
             :inputmode="f.type === 'tel' ? 'tel' : f.inputmode"
+            :maxlength="f.maxlength"
             :max="f.type === 'date' ? new Date().toISOString().slice(0, 10) : undefined"
             class="input"
             :class="{ 'input-error': errors[f.name] }"
+            @input="normalizeInputValue(f)"
           />
         </FormField>
       </div>

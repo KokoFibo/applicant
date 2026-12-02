@@ -8,7 +8,6 @@ export const SECTIONS = [
     description: 'Isi sesuai KTP atau paspor Anda.',
     fields: [
       { name: 'nama', label: 'Nama lengkap', type: 'text', autocomplete: 'name', span: 2 },
-      { name: 'nama_ibu_kandung', label: 'Nama ibu kandung', type: 'text', span: 2 },
       { name: 'hp', label: 'No. HP / WhatsApp', type: 'tel', autocomplete: 'tel', placeholder: '0812xxxxxxxx' },
       { name: 'telp', label: 'No. telepon', type: 'tel', placeholder: 'Telepon rumah atau kantor' },
       { name: 'tempat_lahir', label: 'Tempat lahir', type: 'text' },
@@ -24,6 +23,7 @@ export const SECTIONS = [
         // Pelamar perempuan: otomatis TK/0 dan tidak bisa diganti (juga dipaksa di server)
         lockIf: { field: 'gender', value: 'Perempuan', set: 'TK0', note: 'Untuk pelamar perempuan, status PTKP otomatis TK/0.' },
       },
+      { name: 'nomor_rekening', label: 'Nomor rekening BRI', type: 'text', inputmode: 'numeric', maxlength: 16, optional: true, hint: 'Opsional. Jika diisi, harus tepat 16 digit angka.' },
     ],
   },
   {

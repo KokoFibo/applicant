@@ -49,7 +49,7 @@ function stepTitle(stepItem) {
 
 // ---------- Data ----------
 function fillForm(fields = ALL_FIELDS) {
-  for (const f of fields) form[f.name] = user.value[f.name] ?? ''
+  for (const f of fields) form[f.name] = user.value[f.name] ?? f.default ?? ''
 }
 
 const stored = (name) => String(user.value[name] ?? '').trim()

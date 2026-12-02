@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Company;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\CreatesTenants;
 use Tests\TestCase;
 
@@ -19,6 +20,23 @@ class WebPortalTest extends TestCase
     {
         parent::setUp();
         $this->company = $this->makeCompany('web', 'localhost');
+    }
+
+    private function personalPayload(array $overrides = []): array
+    {
+        return array_merge([
+            'nama' => 'Budi Santoso',
+            'hp' => '081234567890',
+            'telp' => '0217654321',
+            'tempat_lahir' => 'Bandung',
+            'tgl_lahir' => '1998-04-12',
+            'gender' => 'Laki-laki',
+            'status_pernikahan' => 'Belum Kawin',
+            'golongan_darah' => 'O',
+            'agama' => 'Islam',
+            'etnis' => 'Sunda',
+            'ptkp' => 'TK0',
+        ], $overrides);
     }
 
     public function test_spa_shell_is_served_on_client_routes(): void
@@ -44,55 +62,83 @@ class WebPortalTest extends TestCase
         $applicant = $this->makeApplicant($this->company);
 
         $this->actingAsApplicant($applicant)
-            ->putJson('http://localhost/api/profile/pribadi', [
-                'nama' => 'Budi Santoso',
-                'nama_ibu_kandung' => 'Siti Aminah',
-                'hp' => '081234567890',
-                'telp' => '0217654321',
-                'tempat_lahir' => 'Bandung',
-                'tgl_lahir' => '1998-04-12',
-                'gender' => 'Laki-laki',
-                'status_pernikahan' => 'Belum Kawin',
-                'golongan_darah' => 'O',
-                'agama' => 'Islam',
-                'etnis' => 'Sunda',
-                'ptkp' => 'TK0',
-            ])
+            ->putJson('http://localhost/api/profile/pribadi', $this->personalPayload([
+                'nomor_rekening' => '0012345678901234',
+            ]))
             ->assertOk()
-            ->assertJsonPath('user.nama', 'Budi Santoso');
+            ->assertJsonPath('user.nama', 'Budi Santoso')
+            ->assertJsonPath('user.nama_bank', 'BRI')
+            ->assertJsonPath('user.nomor_rekening', '0012345678901234');
 
         $this->assertDatabaseHas('applicantdatas', [
             'id' => $applicant->id,
             'nama' => 'Budi Santoso',
             'tempat_lahir' => 'Bandung',
+            'nama_bank' => 'BRI',
+            'nomor_rekening' => '0012345678901234',
         ]);
-
-        $rawApplicant = DB::table('applicantdatas')->where('id', $applicant->id)->first();
-
-        $this->assertSame('Siti Aminah', $rawApplicant->nama_ibu_kandung);
     }
 
-    public function test_mother_name_is_required_when_saving_personal_data(): void
+    public function test_bank_and_account_are_optional_when_saving_personal_data(): void
     {
         $applicant = $this->makeApplicant($this->company);
 
         $this->actingAsApplicant($applicant)
-            ->putJson('http://localhost/api/profile/pribadi', [
-                'nama' => 'Budi Santoso',
-                'hp' => '081234567890',
-                'telp' => '0217654321',
-                'tempat_lahir' => 'Bandung',
-                'tgl_lahir' => '1998-04-12',
-                'gender' => 'Laki-laki',
-                'status_pernikahan' => 'Belum Kawin',
-                'golongan_darah' => 'O',
-                'agama' => 'Islam',
-                'etnis' => 'Sunda',
-                'ptkp' => 'TK0',
-            ])
+            ->putJson('http://localhost/api/profile/pribadi', $this->personalPayload())
+            ->assertOk()
+            ->assertJsonPath('user.nomor_rekening', null);
+
+        $this->assertDatabaseHas('applicantdatas', [
+            'id' => $applicant->id,
+            'nama_bank' => null,
+            'nomor_rekening' => null,
+        ]);
+    }
+
+    #[DataProvider('invalidBriAccounts')]
+    public function test_bri_account_must_contain_exactly_sixteen_digits(string $account): void
+    {
+        $applicant = $this->makeApplicant($this->company);
+
+        $this->actingAsApplicant($applicant)
+            ->putJson('http://localhost/api/profile/pribadi', $this->personalPayload([
+                'nomor_rekening' => $account,
+            ]))
             ->assertUnprocessable()
-            ->assertJsonValidationErrors('nama_ibu_kandung')
-            ->assertJsonPath('errors.nama_ibu_kandung.0', 'Nama ibu kandung wajib diisi.');
+            ->assertJsonPath('errors.nomor_rekening.0', 'Nomor rekening harus 16 digit angka.');
+
+        $this->assertDatabaseHas('applicantdatas', [
+            'id' => $applicant->id,
+            'nomor_rekening' => null,
+        ]);
+    }
+
+    public static function invalidBriAccounts(): array
+    {
+        return [
+            'fifteen digits' => ['123456789012345'],
+            'seventeen digits' => ['12345678901234567'],
+            'non numeric' => ['12345678901234AB'],
+        ];
+    }
+
+    public function test_applicant_bank_is_derived_from_the_account_number(): void
+    {
+        $applicant = $this->makeApplicant($this->company);
+
+        $this->actingAsApplicant($applicant)
+            ->putJson('http://localhost/api/profile/pribadi', $this->personalPayload([
+                'nama_bank' => 'BCA',
+                'nomor_rekening' => '0012345678901234',
+            ]))
+            ->assertOk()
+            ->assertJsonPath('user.nama_bank', 'BRI');
+
+        $this->assertDatabaseHas('applicantdatas', [
+            'id' => $applicant->id,
+            'nama_bank' => 'BRI',
+            'nomor_rekening' => '0012345678901234',
+        ]);
     }
 
     public function test_identity_number_is_stored_as_plaintext(): void

@@ -9,7 +9,7 @@ class ApplicantRules
     public const SECTIONS = ['pribadi', 'kontak', 'identitas', 'pendidikan'];
 
     public const FIELDS = [
-        'pribadi'    => ['nama', 'nama_ibu_kandung', 'hp', 'telp', 'tempat_lahir', 'tgl_lahir', 'gender', 'status_pernikahan', 'golongan_darah', 'agama', 'etnis', 'ptkp'],
+        'pribadi'    => ['nama', 'hp', 'telp', 'tempat_lahir', 'tgl_lahir', 'gender', 'status_pernikahan', 'golongan_darah', 'agama', 'etnis', 'ptkp', 'nama_bank', 'nomor_rekening'],
         'kontak'     => ['nama_contact_darurat', 'contact_darurat_1', 'hubungan_1', 'nama_contact_darurat_2', 'contact_darurat_2', 'hubungan_2'],
         'identitas'  => ['jenis_identitas', 'no_identitas', 'alamat_identitas', 'alamat_tinggal_sekarang'],
         'pendidikan' => ['pendidikan', 'jurusan', 'nama_kampus'],
@@ -36,7 +36,6 @@ class ApplicantRules
         $all = [
             'pribadi' => [
                 'nama'              => $name,
-                'nama_ibu_kandung'  => ['required', 'string', 'min:2', 'max:100'],
                 'hp'                => $phone,
                 'telp'              => $phone,
                 'tempat_lahir'      => ['required', 'string', 'max:100'],
@@ -47,6 +46,7 @@ class ApplicantRules
                 'agama'             => ['required', Rule::in(self::values('agama'))],
                 'etnis'             => ['required', Rule::in(self::values('etnis'))],
                 'ptkp'              => ['required', Rule::in(self::values('ptkp'))],
+                'nomor_rekening'    => ['nullable', 'digits:16'],
             ],
             'kontak' => [
                 'nama_contact_darurat'   => $name,
@@ -92,6 +92,10 @@ class ApplicantRules
     /** Aturan bisnis yang dipaksakan di server (tidak bergantung pada frontend). */
     public static function adjust(array $data): array
     {
+        if (array_key_exists('nomor_rekening', $data)) {
+            $data['nama_bank'] = $data['nomor_rekening'] === null ? null : 'BRI';
+        }
+
         // Pelamar perempuan: PTKP selalu TK/0
         if (($data['gender'] ?? null) === 'Perempuan') {
             $data['ptkp'] = 'TK0';
@@ -108,7 +112,7 @@ class ApplicantRules
     /** Ubah input mentah menjadi data bersih siap simpan. */
     public static function normalize(array $data): array
     {
-        $titleCase = ['nama', 'nama_ibu_kandung', 'tempat_lahir', 'nama_contact_darurat', 'nama_contact_darurat_2', 'hubungan_1', 'hubungan_2', 'jurusan', 'nama_kampus'];
+        $titleCase = ['nama', 'tempat_lahir', 'nama_contact_darurat', 'nama_contact_darurat_2', 'hubungan_1', 'hubungan_2', 'jurusan', 'nama_kampus'];
         foreach ($data as $key => $value) {
             if (! is_string($value)) {
                 continue;
@@ -146,7 +150,7 @@ class ApplicantRules
     public static function attributes(): array
     {
         return [
-            'email' => 'Email', 'password' => 'Password', 'nama' => 'Nama lengkap', 'nama_ibu_kandung' => 'Nama ibu kandung', 'hp' => 'No. HP',
+            'email' => 'Email', 'password' => 'Password', 'nama' => 'Nama lengkap', 'hp' => 'No. HP',
             'telp' => 'No. telepon', 'tempat_lahir' => 'Tempat lahir', 'tgl_lahir' => 'Tanggal lahir',
             'gender' => 'Jenis kelamin', 'status_pernikahan' => 'Status pernikahan',
             'golongan_darah' => 'Golongan darah', 'agama' => 'Agama', 'etnis' => 'Etnis', 'ptkp' => 'PTKP',
@@ -156,6 +160,7 @@ class ApplicantRules
             'jenis_identitas' => 'Jenis identitas', 'no_identitas' => 'No. identitas',
             'alamat_identitas' => 'Alamat sesuai identitas', 'alamat_tinggal_sekarang' => 'Alamat tinggal sekarang',
             'pendidikan' => 'Pendidikan terakhir', 'jurusan' => 'Jurusan', 'nama_kampus' => 'Nama sekolah/kampus',
+            'nomor_rekening' => 'Nomor rekening',
             'file' => 'File', 'type' => 'Jenis dokumen',
         ];
     }

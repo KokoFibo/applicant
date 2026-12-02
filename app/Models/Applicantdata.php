@@ -29,11 +29,12 @@ class Applicantdata extends Authenticatable implements MustVerifyEmail
 
     protected $fillable = [
         'company_id', 'applicant_id', 'email', 'password',
-        'nama', 'nama_ibu_kandung', 'hp', 'telp', 'tempat_lahir', 'tgl_lahir', 'gender', 'status_pernikahan',
+        'nama', 'hp', 'telp', 'tempat_lahir', 'tgl_lahir', 'gender', 'status_pernikahan',
         'golongan_darah', 'agama', 'etnis', 'ptkp',
         'nama_contact_darurat', 'contact_darurat_1', 'hubungan_1',
         'nama_contact_darurat_2', 'contact_darurat_2', 'hubungan_2',
         'jenis_identitas', 'no_identitas', 'alamat_identitas', 'alamat_tinggal_sekarang',
+        'nama_bank', 'nomor_rekening',
         'pendidikan', 'jurusan', 'nama_kampus',
         'recruitment_status',
     ];

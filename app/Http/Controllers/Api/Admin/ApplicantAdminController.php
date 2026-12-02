@@ -156,7 +156,6 @@ class ApplicantAdminController extends Controller
             'applicant_id'   => $a->applicant_id,
             'company'        => $a->company ? ['code' => $a->company->code, 'name' => $a->company->name] : null,
             'nama'           => $a->nama,
-            'nama_ibu_kandung' => $a->nama_ibu_kandung,
             'email'          => $a->email,
             'hp'             => $a->hp,
             'gender'         => $a->gender,
@@ -168,6 +167,8 @@ class ApplicantAdminController extends Controller
             'pendidikan'     => $a->pendidikan,
             'jurusan'        => $a->jurusan,
             'nama_kampus'    => $a->nama_kampus,
+            'nama_bank'      => $a->nama_bank,
+            'nomor_rekening' => $a->nomor_rekening,
             'status'         => (int) $a->status,
             'recruitment_status'       => $a->recruitment_status ?: 'applied',
             'recruitment_status_label' => $a->recruitmentStatusLabel(),
@@ -330,8 +331,9 @@ class ApplicantAdminController extends Controller
         Log::info('admin.applicant.export', ['ip' => $request->ip(), 'filters' => $request->query()]);
 
         $headers = [
-            'Perusahaan', 'Nama', 'Nama Ibu Kandung', 'Email', 'No. HP', 'No. Telepon', 'Tempat Lahir', 'Tanggal Lahir', 'Umur',
+            'Perusahaan', 'Nama', 'Email', 'No. HP', 'No. Telepon', 'Tempat Lahir', 'Tanggal Lahir', 'Umur',
             'Jenis Kelamin', 'Status Pernikahan', 'Gol. Darah', 'Agama', 'Etnis', 'PTKP',
+            'Bank', 'Nomor Rekening',
             'Pendidikan', 'Jurusan', 'Sekolah/Kampus', 'Jenis Identitas', 'No. Identitas',
             'Alamat Identitas', 'Alamat Tinggal',
             'Kontak Darurat 1', 'No. Kontak 1', 'Hubungan 1', 'Kontak Darurat 2', 'No. Kontak 2', 'Hubungan 2',
@@ -366,9 +368,10 @@ class ApplicantAdminController extends Controller
             foreach ($query->lazy(500) as $a) {
                 $birth = $this->birthDate($a);
                 fputcsv($out, array_map($cell, [
-                    $a->company?->name, $a->nama, $a->nama_ibu_kandung, $a->email, $a->hp, $a->telp, $a->tempat_lahir,
+                    $a->company?->name, $a->nama, $a->email, $a->hp, $a->telp, $a->tempat_lahir,
                     $birth?->toDateString(), $birth?->age, $a->gender, $a->status_pernikahan, $a->golongan_darah,
-                    $a->agama, $a->etnis, $a->ptkp, $a->pendidikan, $a->jurusan, $a->nama_kampus,
+                    $a->agama, $a->etnis, $a->ptkp, $a->nama_bank, $a->nomor_rekening,
+                    $a->pendidikan, $a->jurusan, $a->nama_kampus,
                     $a->jenis_identitas, $a->no_identitas, $a->alamat_identitas, $a->alamat_tinggal_sekarang,
                     $a->nama_contact_darurat, $a->contact_darurat_1, $a->hubungan_1,
                     $a->nama_contact_darurat_2, $a->contact_darurat_2, $a->hubungan_2,

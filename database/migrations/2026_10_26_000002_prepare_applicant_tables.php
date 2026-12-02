@@ -40,7 +40,8 @@ return new class extends Migration
                     $t->string($c)->nullable();
                 }
                 $t->text('no_identitas')->nullable();
-                $t->text('nama_ibu_kandung')->nullable();
+                $t->string('nama_bank')->nullable();
+                $t->text('nomor_rekening')->nullable();
                 $t->string('ptkp', 100)->nullable();
                 $t->integer('status')->default(0);
                 $t->timestamps();
@@ -81,8 +82,11 @@ return new class extends Migration
             if (! Schema::hasColumn('applicantdatas', 'remember_token')) {
                 $table->rememberToken();
             }
-            if (! Schema::hasColumn('applicantdatas', 'nama_ibu_kandung')) {
-                $table->text('nama_ibu_kandung')->nullable()->after('nama');
+            if (! Schema::hasColumn('applicantdatas', 'nama_bank')) {
+                $table->string('nama_bank')->nullable();
+            }
+            if (! Schema::hasColumn('applicantdatas', 'nomor_rekening')) {
+                $table->text('nomor_rekening')->nullable();
             }
         });
 
@@ -127,7 +131,7 @@ return new class extends Migration
             }
         });
         Schema::table('applicantdatas', function (Blueprint $table) {
-            foreach (['company_id', 'email_verified_at', 'nama_ibu_kandung'] as $col) {
+            foreach (['company_id', 'email_verified_at', 'nama_bank', 'nomor_rekening'] as $col) {
                 if (Schema::hasColumn('applicantdatas', $col)) {
                     $table->dropColumn($col);
                 }
