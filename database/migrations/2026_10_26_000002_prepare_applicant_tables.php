@@ -43,6 +43,7 @@ return new class extends Migration
                 $t->string('nama_bank')->nullable();
                 $t->text('nomor_rekening')->nullable();
                 $t->string('ptkp', 100)->nullable();
+                $t->string('no_npwp', 16)->nullable();
                 $t->integer('status')->default(0);
                 $t->timestamps();
                 foreach (['pendidikan', 'jurusan', 'nama_kampus'] as $c) {
@@ -88,6 +89,9 @@ return new class extends Migration
             if (! Schema::hasColumn('applicantdatas', 'nomor_rekening')) {
                 $table->text('nomor_rekening')->nullable();
             }
+            if (! Schema::hasColumn('applicantdatas', 'no_npwp')) {
+                $table->string('no_npwp', 16)->nullable();
+            }
         });
 
         // Email unik PER PERUSAHAAN (email yang sama boleh mendaftar di perusahaan berbeda).
@@ -131,7 +135,7 @@ return new class extends Migration
             }
         });
         Schema::table('applicantdatas', function (Blueprint $table) {
-            foreach (['company_id', 'email_verified_at', 'nama_bank', 'nomor_rekening'] as $col) {
+            foreach (['company_id', 'email_verified_at', 'nama_bank', 'nomor_rekening', 'no_npwp'] as $col) {
                 if (Schema::hasColumn('applicantdatas', $col)) {
                     $table->dropColumn($col);
                 }
