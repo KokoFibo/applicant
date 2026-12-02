@@ -136,6 +136,7 @@ class ApplicantRules
             'confirmed'    => 'Konfirmasi password tidak sama.',
             'regex'        => 'Format :attribute tidak valid.',
             'digits'       => ':attribute harus :digits digit angka.',
+            'no_identitas.digits' => 'Nomor KTP harus tepat 16 digit angka.',
             'in'           => ':attribute tidak valid.',
             'date_format'  => 'Format :attribute tidak valid.',
             'before'       => ':attribute tidak valid. Usia minimal 15 tahun.',

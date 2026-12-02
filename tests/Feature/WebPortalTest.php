@@ -192,4 +192,54 @@ class WebPortalTest extends TestCase
         $this->assertSame('3273010505950001', $rawApplicant->no_identitas);
         $this->assertSame('3273010505950001', $applicant->fresh()->no_identitas);
     }
+
+    #[DataProvider('invalidKtpNumbers')]
+    public function test_ktp_number_must_contain_sixteen_digits(string $identityNumber): void
+    {
+        $applicant = $this->makeApplicant($this->company);
+
+        $this->actingAsApplicant($applicant)
+            ->putJson('http://localhost/api/profile/identitas', [
+                'jenis_identitas' => 'KTP',
+                'no_identitas' => $identityNumber,
+                'alamat_identitas' => 'Jl. Merdeka No. 1',
+                'alamat_tinggal_sekarang' => 'Jl. Sudirman No. 10',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.no_identitas.0', 'Nomor KTP harus tepat 16 digit angka.');
+
+        $this->assertDatabaseHas('applicantdatas', [
+            'id' => $applicant->id,
+            'no_identitas' => null,
+        ]);
+    }
+
+    public static function invalidKtpNumbers(): array
+    {
+        return [
+            'fifteen digits' => ['327301050595000'],
+            'seventeen digits' => ['32730105059500012'],
+            'non numeric' => ['327301050595000A'],
+        ];
+    }
+
+    public function test_passport_number_remains_alphanumeric(): void
+    {
+        $applicant = $this->makeApplicant($this->company);
+
+        $this->actingAsApplicant($applicant)
+            ->putJson('http://localhost/api/profile/identitas', [
+                'jenis_identitas' => 'Passport',
+                'no_identitas' => 'A1234567',
+                'alamat_identitas' => 'Jl. Merdeka No. 1',
+                'alamat_tinggal_sekarang' => 'Jl. Sudirman No. 10',
+            ])
+            ->assertOk()
+            ->assertJsonPath('user.no_identitas', 'A1234567');
+
+        $this->assertDatabaseHas('applicantdatas', [
+            'id' => $applicant->id,
+            'no_identitas' => 'A1234567',
+        ]);
+    }
 }

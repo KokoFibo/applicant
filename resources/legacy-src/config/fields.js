@@ -46,7 +46,7 @@ export const SECTIONS = [
     description: 'Nomor identitas harus sama dengan dokumen yang Anda unggah.',
     fields: [
       { name: 'jenis_identitas', label: 'Jenis identitas', type: 'select', options: 'jenis_identitas' },
-      { name: 'no_identitas', label: 'No. identitas', type: 'text', inputmode: 'text', hint: 'KTP: 16 digit angka. Paspor: 6 sampai 12 huruf/angka.' },
+      { name: 'no_identitas', label: 'No. identitas', type: 'text', inputmode: 'text', digitsWhen: { field: 'jenis_identitas', value: 'KTP', length: 16 }, hint: 'KTP: tepat 16 digit angka. Paspor: 6 sampai 12 huruf/angka.' },
       { name: 'alamat_identitas', label: 'Alamat sesuai identitas', type: 'textarea', span: 2 },
       { name: 'alamat_tinggal_sekarang', label: 'Alamat tinggal sekarang', type: 'textarea', span: 2 },
     ],
