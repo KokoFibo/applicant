@@ -32,8 +32,8 @@ class CompanyAdd extends Command
             $this->error('Warna harus berformat hex 6 digit, mis. #C42A27.');
             return self::FAILURE;
         }
-        if ($code === '' || strlen($code) > 30 || Company::where('code', $code)->exists()) {
-            $this->error("Kode \"{$code}\" kosong, terlalu panjang, atau sudah dipakai. Gunakan --code=...");
+        if (! preg_match('/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/', $code) || Company::where('code', $code)->exists()) {
+            $this->error("Kode \"{$code}\" harus 3-30 karakter huruf kecil/angka/minus, diawali dan diakhiri huruf/angka, serta belum dipakai.");
             return self::FAILURE;
         }
 

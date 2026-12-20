@@ -27,10 +27,10 @@ class CompanySeeder extends Seeder
         }
 
         $companies = [
-            ['code' => 'factory', 'name' => 'Yifang Factory', 'domain' => 'factory-applicant.yifang.co.id'], // sesuai input: "payrolll" (3 huruf l). Perbaiki jika salah ketik.
-            ['code' => 'office',  'name' => 'Yifang Office',  'domain' => 'office-applicant.yifang.co.id'],
-            ['code' => 'sti',     'name' => 'PT Sinar Textile Indonesia',     'domain' => 'sti-applicant.yifang.co.id'],
-            ['code' => 'bai',     'name' => 'PT Bintang Anggun Indonesia',     'domain' => 'bai-applicant.yifang.co.id'],
+            ['code' => 'factoryv2', 'name' => 'Yifang Factory', 'domain' => 'factory-applicant.yifang.co.id'], // sesuai input: "payrolll" (3 huruf l). Perbaiki jika salah ketik.
+            ['code' => 'officev2',  'name' => 'Yifang Office',  'domain' => 'office-applicant.yifang.co.id'],
+            ['code' => 'stiv2',     'name' => 'PT Sinar Textile Indonesia',     'domain' => 'sti-applicant.yifang.co.id'],
+            ['code' => 'baiv2',     'name' => 'PT Bintang Anggun Indonesia',     'domain' => 'bai-applicant.yifang.co.id'],
         ];
 
         foreach ($companies as $i => $c) {
@@ -60,7 +60,7 @@ class CompanySeeder extends Seeder
                 }
             }
             foreach ($domains as $domain) {
-                CompanyDomain::updateOrCreate(['domain' => $domain], ['company_id' => $company->id]);
+                CompanyDomain::updateOrCreate(['domain' => $domain], ['tenant_id' => $company->id]);
             }
         }
     }

@@ -146,6 +146,8 @@ class ApplicantRules
             'max.file'     => 'Ukuran :attribute maksimal :max KB.',
             'uploaded'     => 'Upload gagal. Periksa koneksi lalu coba lagi.',
             'password.min' => 'Password minimal :min karakter.',
+            'password.mixed' => 'Password harus mengandung huruf besar dan huruf kecil.',
+            'password.numbers' => 'Password harus mengandung minimal satu angka.',
         ];
     }
 

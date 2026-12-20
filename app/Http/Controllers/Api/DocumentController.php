@@ -25,7 +25,7 @@ class DocumentController extends Controller
         return ['required', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:' . config('applicant.image.max_upload_kb')];
     }
 
-    private function item(Applicantfile $f): array
+    private function item(Applicantfile $f, string $tenantCode): array
     {
         $isPdf = strtolower(pathinfo($f->filename, PATHINFO_EXTENSION)) === 'pdf';
 
@@ -33,7 +33,7 @@ class DocumentController extends Controller
             'id'            => $f->id,
             'type'          => $f->type,
             'original_name' => $f->originalName,
-            'url'           => $isPdf ? "/api/documents/{$f->id}/view" : $this->store->url($f->filename),
+            'url'           => $isPdf ? "/api/documents/{$f->id}/view" : $this->store->url($tenantCode, $f->filename),
             'is_pdf'        => $isPdf,
             'created_at'    => optional($f->created_at)->toIso8601String(),
         ];
@@ -47,10 +47,11 @@ class DocumentController extends Controller
 
     public function index(Request $request): JsonResponse
     {
+        $tenantCode = $request->user('applicant')->company->code;
         $files = Applicantfile::where('id_karyawan', $request->user('applicant')->applicant_id)
             ->whereIn('type', array_keys($this->context->documents()))->orderBy('id')->get();
 
-        return response()->json(['files' => $files->map(fn ($f) => $this->item($f))->values()]);
+        return response()->json(['files' => $files->map(fn ($f) => $this->item($f, $tenantCode))->values()]);
     }
 
     /** PDF selalu disajikan same-origin dengan MIME yang benar dan tetap memerlukan sesi pelamar. */
@@ -67,7 +68,7 @@ class DocumentController extends Controller
         if (! str_ends_with(strtolower($filename), '.pdf')) {
             $filename .= '.pdf';
         }
-        $content = $this->store->get($record->filename);
+        $content = $this->store->get($request->user('applicant')->company->code, $record->filename);
 
         return response($content, 200, [
             'Content-Type' => 'application/pdf',
@@ -100,7 +101,8 @@ class DocumentController extends Controller
             ? (string) file_get_contents($upload->getRealPath())
             : $this->images->toWebp($upload);
         $extension = $isPdf ? 'pdf' : 'webp';
-        $path      = $this->store->put($this->context->get()->code, $user->applicant_id, $data['type'], $binary, $extension);
+        $tenantCode = $this->context->get()->code;
+        $path      = $this->store->put($tenantCode, $user->applicant_id, $data['type'], $binary, $extension);
 
         try {
             $record = Applicantfile::create([
@@ -110,11 +112,11 @@ class DocumentController extends Controller
                 'filename'     => $path,
             ]);
         } catch (\Throwable $e) {
-            $this->store->delete($path); // jangan tinggalkan file yatim di S3
+            $this->store->delete($tenantCode, $path); // jangan tinggalkan file yatim di S3
             throw $e;
         }
 
-        return response()->json(['file' => $this->item($record)], 201);
+        return response()->json(['file' => $this->item($record, $tenantCode)], 201);
     }
 
     /** Ganti isi file yang sudah ada. */
@@ -130,7 +132,8 @@ class DocumentController extends Controller
             : $this->images->toWebp($upload);
         $extension = $isPdf ? 'pdf' : 'webp';
         $oldPath = $record->filename;
-        $newPath = $this->store->put($this->context->get()->code, $record->id_karyawan, $record->type ?: 'file', $binary, $extension);
+        $tenantCode = $this->context->get()->code;
+        $newPath = $this->store->put($tenantCode, $record->id_karyawan, $record->type ?: 'file', $binary, $extension);
 
         try {
             $record->update([
@@ -138,17 +141,17 @@ class DocumentController extends Controller
                 'filename'     => $newPath,
             ]);
         } catch (\Throwable $e) {
-            $this->store->delete($newPath);
+            $this->store->delete($tenantCode, $newPath);
             throw $e;
         }
 
         try {
-            $this->store->delete($oldPath);
+            $this->store->delete($tenantCode, $oldPath);
         } catch (\Throwable $e) {
             report($e); // file baru sudah aktif; file lama gagal dihapus hanya dicatat
         }
 
-        return response()->json(['file' => $this->item($record->fresh())]);
+        return response()->json(['file' => $this->item($record->fresh(), $tenantCode)]);
     }
 
     public function destroy(Request $request, int $id): JsonResponse
@@ -168,7 +171,7 @@ class DocumentController extends Controller
         }
 
         try {
-            $this->store->delete($record->filename);
+            $this->store->delete($user->company->code, $record->filename);
         } catch (\Throwable $e) {
             report($e);
 

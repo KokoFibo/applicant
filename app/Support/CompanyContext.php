@@ -25,7 +25,7 @@ class CompanyContext
 
     /**
      * Daftar dokumen untuk perusahaan ini: standar dari config, lalu diubah oleh
-     * companies.settings.documents, mis. {"skck":{"enabled":false},"npwp":{"required":true}}
+     * tenants.settings.documents, mis. {"skck":{"enabled":false},"npwp":{"required":true}}
      */
     public function documents(): array
     {

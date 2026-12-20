@@ -127,7 +127,7 @@ class ApplicantAdminController extends Controller
         $sort = (string) $request->input('sort', 'created_at');
 
         if ($sort === 'company') {
-            $q->orderByRaw('(select name from companies where companies.id = applicantdatas.company_id) ' . $dir);
+            $q->orderByRaw('(select name from tenants where tenants.id = applicantdatas.company_id) ' . $dir);
         } elseif (in_array($sort, self::SORTS, true)) {
             $q->orderBy($sort, $dir);
         } else {
@@ -293,12 +293,15 @@ class ApplicantAdminController extends Controller
         $a = Applicantdata::with('company:id,code,name')->withCount('files')->findOrFail($id);
 
         $labels = collect(config('applicant.documents'))->map(fn ($d) => $d['label']);
-        $files  = Applicantfile::where('id_karyawan', $a->applicant_id)->orderBy('id')->get()->map(function ($f) use ($store, $labels) {
-            try {
-                $url = $store->url($f->filename);
-            } catch (\Throwable $e) {
-                report($e);
-                $url = null;
+        $tenantCode = $a->company?->code;
+        $files  = Applicantfile::where('id_karyawan', $a->applicant_id)->orderBy('id')->get()->map(function ($f) use ($store, $labels, $tenantCode) {
+            $url = null;
+            if ($tenantCode !== null) {
+                try {
+                    $url = $store->url($tenantCode, $f->filename);
+                } catch (\Throwable $e) {
+                    report($e);
+                }
             }
 
             return [

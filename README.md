@@ -10,7 +10,7 @@ frontend lama.
 
 ## Fitur
 
-- Multi-perusahaan berdasarkan domain (`company_domains`).
+- Multi-perusahaan berdasarkan domain (`tenant_domains`).
 - Branding perusahaan dinamis: nama, logo, dan warna utama.
 - Registrasi, verifikasi email, login sesi, lupa password, dan reset password.
 - Formulir empat bagian: data pribadi, kontak darurat, identitas/alamat, pendidikan.
@@ -105,16 +105,18 @@ composer require league/flysystem-aws-s3-v3
 ```
 
 ```dotenv
-APPLICANT_FILE_DISK=s3
+APPLICANT_FILE_DISK=applicant_s3
 APPLICANT_FILE_VISIBILITY=private
-AWS_ACCESS_KEY_ID=...
-AWS_SECRET_ACCESS_KEY=...
-AWS_DEFAULT_REGION=...
-AWS_BUCKET=...
+APPLICANT_AWS_ACCESS_KEY_ID=...
+APPLICANT_AWS_SECRET_ACCESS_KEY=...
+APPLICANT_AWS_DEFAULT_REGION=ap-southeast-1
 ```
 
-Pastikan bucket tidak publik. File privat dibuka melalui presigned URL berumur
-pendek. Jalankan:
+Setiap tenant disimpan pada bucket S3 tersendiri yang namanya mengikuti
+`tenants.code`, misalnya `factory`, `office`, `sti`, atau `bai`. Pengecualian:
+tenant `officev2` menggunakan bucket `officeyfv2`. Kredensial S3 harus memiliki
+akses ke seluruh bucket tenant. Pastikan setiap bucket tidak publik; file privat
+dibuka melalui presigned URL berumur pendek. Jalankan:
 
 ```bash
 npm run build

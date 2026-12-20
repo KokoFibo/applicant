@@ -12,7 +12,7 @@ class StubDiskStore extends ApplicantFileStore
     {
     }
 
-    public function disk(): Filesystem
+    public function disk(string $tenantCode): Filesystem
     {
         return $this->stub;
     }

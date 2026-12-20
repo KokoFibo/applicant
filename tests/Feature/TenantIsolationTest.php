@@ -74,7 +74,7 @@ class TenantIsolationTest extends TestCase
     public function test_same_email_can_register_in_two_companies_but_not_twice_in_one(): void
     {
         Notification::fake();
-        $payload = ['email' => 'siti@mail.test', 'password' => 'Password1', 'password_confirmation' => 'Password1'];
+        $payload = ['email' => 'siti@mail.test', 'password' => 'Password12', 'password_confirmation' => 'Password12'];
 
         $this->postJson('http://alpha.test/api/register', $payload)->assertStatus(201);
         $this->postJson('http://beta.test/api/register', $payload)->assertStatus(201);
@@ -92,7 +92,7 @@ class TenantIsolationTest extends TestCase
     public function test_login_only_works_in_the_company_that_owns_the_account(): void
     {
         $this->makeApplicant($this->beta, 'rina@mail.test');
-        $credentials = ['email' => 'rina@mail.test', 'password' => 'Password1'];
+        $credentials = ['email' => 'rina@mail.test', 'password' => 'Password12'];
 
         $this->postJson('http://alpha.test/api/login', $credentials)
             ->assertStatus(422)

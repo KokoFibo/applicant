@@ -7,34 +7,39 @@ use App\Services\ApplicantFileStore;
 /** Pengganti ApplicantFileStore untuk tes: tidak menyentuh S3, hanya mencatat penghapusan. */
 class FakeFileStore extends ApplicantFileStore
 {
-    /** @var array<int, array{path:string,binary:string,extension:string}> */
+    /** @var array<int, array{tenant_code:string,path:string,binary:string,extension:string}> */
     public array $stored = [];
 
     /** @var string[] */
     public array $deleted = [];
 
-    public function put(string $companyCode, string $applicantId, string $type, string $binary, string $extension = 'webp'): string
+    public function put(string $tenantCode, string $applicantId, string $type, string $binary, string $extension = 'webp'): string
     {
-        $path = "Applicants/{$companyCode}/{$applicantId}/{$type}-test.{$extension}";
-        $this->stored[] = compact('path', 'binary', 'extension');
+        $path = "Applicants/{$tenantCode}/{$applicantId}/{$type}-test.{$extension}";
+        $this->stored[] = [
+            'tenant_code' => $tenantCode,
+            'path' => $path,
+            'binary' => $binary,
+            'extension' => $extension,
+        ];
 
         return $path;
     }
 
-    public function url(string $path): string
+    public function url(string $tenantCode, string $path): string
     {
         return 'https://files.test/' . $path;
     }
 
-    public function delete(string $path): void
+    public function delete(string $tenantCode, string $path): void
     {
         $this->deleted[] = $path;
     }
 
-    public function get(string $path): string
+    public function get(string $tenantCode, string $path): string
     {
         foreach ($this->stored as $file) {
-            if ($file['path'] === $path) {
+            if ($file['tenant_code'] === $tenantCode && $file['path'] === $path) {
                 return $file['binary'];
             }
         }

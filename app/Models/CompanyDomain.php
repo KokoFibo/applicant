@@ -6,10 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class CompanyDomain extends Model
 {
-    protected $fillable = ['company_id', 'domain'];
+    protected $table = 'tenant_domains';
+
+    protected $fillable = ['tenant_id', 'domain'];
 
     public function company()
     {
-        return $this->belongsTo(Company::class);
+        return $this->belongsTo(Company::class, 'tenant_id');
     }
 }

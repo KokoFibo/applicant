@@ -29,7 +29,7 @@ class CompanyDomainCommand extends Command
             }
 
             if ($this->option('remove')) {
-                $n = CompanyDomain::where('company_id', $company->id)->where('domain', $domain)->delete();
+                $n = CompanyDomain::where('tenant_id', $company->id)->where('domain', $domain)->delete();
                 $this->line($n ? "Dihapus: {$domain}" : "Tidak ditemukan pada perusahaan ini: {$domain}");
                 continue;
             }

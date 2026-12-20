@@ -15,7 +15,7 @@ class CompanySeederTest extends TestCase
         $this->seed(CompanySeeder::class);
 
         foreach (['factory', 'office', 'sti', 'bai'] as $code) {
-            $this->assertDatabaseHas('companies', [
+            $this->assertDatabaseHas('tenants', [
                 'code' => $code,
                 'logo_path' => "company-logos/{$code}.png",
             ]);

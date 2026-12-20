@@ -22,7 +22,7 @@ class ExampleTest extends TestCase
             'primary_color' => '#0F766E',
         ]);
         CompanyDomain::create([
-            'company_id' => $company->id,
+            'tenant_id' => $company->id,
             'domain' => 'localhost',
         ]);
 
