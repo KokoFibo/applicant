@@ -10,14 +10,14 @@ class CompanySeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_company_logo_paths_follow_code_and_missing_files_do_not_stop_seeding(): void
+    public function test_tenant_logo_paths_follow_code_and_missing_files_do_not_stop_seeding(): void
     {
         $this->seed(CompanySeeder::class);
 
-        foreach (['factory', 'office', 'sti', 'bai'] as $code) {
+        foreach (['factoryv2', 'officev2', 'stiv2', 'baiv2'] as $code) {
             $this->assertDatabaseHas('tenants', [
                 'code' => $code,
-                'logo_path' => "company-logos/{$code}.png",
+                'logo_path' => "{$code}-logos.png",
             ]);
         }
     }
