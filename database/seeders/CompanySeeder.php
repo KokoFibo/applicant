@@ -18,10 +18,10 @@ class CompanySeeder extends Seeder
     public function run(): void
     {
         // Fallback ini hanya untuk development. Di production, logo perusahaan
-        // harus tersedia sebagai company-logos/{code}.png.
+        // harus tersedia sebagai {tenants.code}-logos.png.
         if (app()->environment('local')) {
             Storage::disk('public')->put(
-                'company-logos/default.png',
+                'default-logos.png',
                 file_get_contents(__DIR__ . '/assets/logo.png')
             );
         }
@@ -34,7 +34,7 @@ class CompanySeeder extends Seeder
         ];
 
         foreach ($companies as $i => $c) {
-            $logoPath = "company-logos/{$c['code']}.png";
+            $logoPath = "{$c['code']}-logo.png";
             $logoSource = __DIR__ . "/assets/{$c['code']}.png";
 
             // Salin bila file tersedia. Jika belum ada, tetap simpan path ke
