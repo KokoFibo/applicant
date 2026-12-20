@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('companies', function (Blueprint $table) {
+        Schema::create('tenants', function (Blueprint $table) {
             $table->id();
             $table->string('code', 30)->unique();           // dipakai di path S3
             $table->string('name');
@@ -20,9 +20,9 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('company_domains', function (Blueprint $table) {
+        Schema::create('tenant_domains', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('company_id')->constrained('companies')->cascadeOnDelete();
+            $table->foreignId('tenant_id')->constrained('tenants')->cascadeOnDelete();
             $table->string('domain', 190)->unique();       // huruf kecil, tanpa port
             $table->timestamps();
         });
@@ -38,7 +38,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('applicant_password_resets');
-        Schema::dropIfExists('company_domains');
-        Schema::dropIfExists('companies');
+        Schema::dropIfExists('tenant_domains');
+        Schema::dropIfExists('tenants');
     }
 };

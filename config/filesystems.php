@@ -60,6 +60,21 @@ return [
             'report' => false,
         ],
 
+        // Bucket mengikuti tenants.code, kecuali mapping khusus di ApplicantFileStore.
+        'applicant_s3' => [
+            'driver' => 's3',
+            'key' => env('APPLICANT_AWS_ACCESS_KEY_ID', env('AWS_ACCESS_KEY_ID')),
+            'secret' => env('APPLICANT_AWS_SECRET_ACCESS_KEY', env('AWS_SECRET_ACCESS_KEY')),
+            'region' => env('APPLICANT_AWS_DEFAULT_REGION', env('AWS_DEFAULT_REGION', 'ap-southeast-1')),
+            'bucket' => null,
+            'url' => env('APPLICANT_AWS_URL', env('AWS_URL')),
+            'endpoint' => env('APPLICANT_AWS_ENDPOINT', env('AWS_ENDPOINT')),
+            'use_path_style_endpoint' => env('APPLICANT_AWS_USE_PATH_STYLE_ENDPOINT', env('AWS_USE_PATH_STYLE_ENDPOINT', false)),
+            'visibility' => env('APPLICANT_FILE_VISIBILITY', 'private'),
+            'throw' => true,
+            'report' => false,
+        ],
+
     ],
 
     /*

@@ -118,6 +118,7 @@ class AdminApiAccessTest extends TestCase
         $applicant->forceFill([
             'status'             => 1,
             'recruitment_status' => 'interview',
+            'no_npwp'            => '0123456789012345',
         ])->save();
 
         $this->good('/api/admin/meta')
@@ -135,6 +136,8 @@ class AdminApiAccessTest extends TestCase
             ->assertOk();
 
         $csv = $export->streamedContent();
+        $this->assertStringContainsString('NPWP', $csv);
+        $this->assertStringContainsString('0123456789012345', $csv);
         $this->assertStringContainsString('Status Rekrutmen', $csv);
         $this->assertStringContainsString('Wawancara', $csv);
     }

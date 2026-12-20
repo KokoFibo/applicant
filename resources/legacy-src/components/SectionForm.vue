@@ -18,12 +18,20 @@ const visibleFields = computed(() =>
 
 // Field yang dikunci berdasarkan field lain (mis. PTKP untuk pelamar perempuan)
 const isLocked = (f) => !!f.lockIf && props.form[f.lockIf.field] === f.lockIf.value
+const digitOnlyRule = (f) => (
+  f.digitsWhen && props.form[f.digitsWhen.field] === f.digitsWhen.value ? f.digitsWhen : null
+)
+const inputModeFor = (f) => (
+  f.type === 'tel' ? 'tel' : digitOnlyRule(f) ? 'numeric' : f.inputmode
+)
+const maxLengthFor = (f) => digitOnlyRule(f)?.length ?? f.maxlength
 const normalizeInputValue = (f) => {
-  if (f.inputmode !== 'numeric') return
+  const digitRule = digitOnlyRule(f)
+  if (f.inputmode !== 'numeric' && !digitRule) return
 
   props.form[f.name] = String(props.form[f.name] ?? '')
     .replace(/\D/g, '')
-    .slice(0, f.maxlength ?? 16)
+    .slice(0, digitRule?.length ?? f.maxlength ?? 16)
 }
 watchEffect(() => {
   for (const f of props.fields) {
@@ -88,8 +96,8 @@ watchEffect(() => {
             :type="f.type"
             :autocomplete="f.autocomplete"
             :placeholder="fieldText(f, 'placeholder')"
-            :inputmode="f.type === 'tel' ? 'tel' : f.inputmode"
-            :maxlength="f.maxlength"
+            :inputmode="inputModeFor(f)"
+            :maxlength="maxLengthFor(f)"
             :max="f.type === 'date' ? new Date().toISOString().slice(0, 10) : undefined"
             class="input"
             :class="{ 'input-error': errors[f.name] }"

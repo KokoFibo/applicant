@@ -9,7 +9,8 @@ return [
     //                   JANGAN dipakai untuk KTP/KK/ijazah: siapa pun yang punya URL bisa membukanya.
     //
     // Default sengaja 'private' (aman jika .env lupa diisi).
-    'file_disk'       => env('APPLICANT_FILE_DISK', 's3'),
+    // Bucket S3 mengikuti tenants.code atau mapping khusus di ApplicantFileStore.
+    'file_disk'       => env('APPLICANT_FILE_DISK', 'applicant_s3'),
     'file_visibility' => env('APPLICANT_FILE_VISIBILITY', 'private'),
 
     // Masa berlaku link konfirmasi email (menit)

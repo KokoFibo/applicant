@@ -20,12 +20,12 @@ trait CreatesTenants
             'is_active'     => true,
         ], $attrs));
 
-        CompanyDomain::create(['company_id' => $company->id, 'domain' => $domain]);
+        CompanyDomain::create(['tenant_id' => $company->id, 'domain' => $domain]);
 
         return $company;
     }
 
-    protected function makeApplicant(Company $company, string $email = 'budi@mail.test', bool $verified = true, string $password = 'Password1'): Applicantdata
+    protected function makeApplicant(Company $company, string $email = 'budi@mail.test', bool $verified = true, string $password = 'Password12'): Applicantdata
     {
         $applicant = Applicantdata::create([
             'company_id'   => $company->id,

@@ -36,7 +36,7 @@ class ApplicantFileStoreTest extends TestCase
             ->andReturn('https://signed.test/x');
         $disk->shouldNotReceive('url');
 
-        $this->assertSame('https://signed.test/x', (new StubDiskStore($disk))->url('Applicants/acme/AP1/ktp-x.webp'));
+        $this->assertSame('https://signed.test/x', (new StubDiskStore($disk))->url('acme', 'Applicants/acme/AP1/ktp-x.webp'));
     }
 
     #[DataProvider('publicModes')]
@@ -48,7 +48,7 @@ class ApplicantFileStoreTest extends TestCase
         $disk->shouldReceive('url')->once()->with('a/b.webp')->andReturn('https://direct.test/a/b.webp');
         $disk->shouldNotReceive('temporaryUrl');
 
-        $this->assertSame('https://direct.test/a/b.webp', (new StubDiskStore($disk))->url('a/b.webp'));
+        $this->assertSame('https://direct.test/a/b.webp', (new StubDiskStore($disk))->url('acme', 'a/b.webp'));
     }
 
     public static function publicModes(): array
@@ -84,26 +84,26 @@ class ApplicantFileStoreTest extends TestCase
         ];
     }
 
-    #[DataProvider('companyCodes')]
-    public function test_company_code_from_database_is_used_verbatim_in_the_s3_path(string $companyCode): void
+    #[DataProvider('tenantCodes')]
+    public function test_tenant_code_from_database_is_used_verbatim_in_the_s3_path(string $tenantCode): void
     {
         config(['applicant.file_visibility' => 'private']);
 
         $disk = $this->disk();
         $disk->shouldReceive('put')->once()
             ->with(
-                Mockery::on(fn ($path) => str_starts_with($path, "Applicants/{$companyCode}/AP1/ktp-")),
+                Mockery::on(fn ($path) => str_starts_with($path, "Applicants/{$tenantCode}/AP1/ktp-")),
                 'BINARY',
                 []
             )
             ->andReturn(true);
 
-        $path = (new StubDiskStore($disk))->put($companyCode, 'AP1', 'ktp', 'BINARY');
+        $path = (new StubDiskStore($disk))->put($tenantCode, 'AP1', 'ktp', 'BINARY');
 
-        $this->assertStringStartsWith("Applicants/{$companyCode}/AP1/ktp-", $path);
+        $this->assertStringStartsWith("Applicants/{$tenantCode}/AP1/ktp-", $path);
     }
 
-    public static function companyCodes(): array
+    public static function tenantCodes(): array
     {
         return [
             'factory' => ['factory'],
@@ -113,6 +113,14 @@ class ApplicantFileStoreTest extends TestCase
             'payroll follows database if still present' => ['payroll'],
             'salary follows database if still present' => ['salary'],
         ];
+    }
+
+    public function test_officev2_uses_its_explicit_bucket_name(): void
+    {
+        $store = new StubDiskStore($this->disk());
+
+        $this->assertSame('officeyfv2', $store->bucketName('officev2'));
+        $this->assertSame('factory', $store->bucketName('factory'));
     }
 
     protected function tearDown(): void

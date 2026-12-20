@@ -21,6 +21,15 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    private const COMMON_PASSWORDS = [
+        'password123', 'password1234', 'password12345', 'password123456',
+        'qwerty12345', 'qwerty123456', 'qwertyuiop1', 'abc1234567',
+        'abcdef1234', 'welcome123', 'welcome1234', 'admin12345',
+        'admin123456', 'letmein123', 'iloveyou123', 'indonesia1',
+        'indonesia123', 'jakarta123', 'rahasia123', 'rahasia1234',
+        'bismillah123', 'sayang12345',
+    ];
+
     public function __construct(private CompanyContext $context)
     {
     }
@@ -50,9 +59,72 @@ class AuthController extends Controller
         return $id;
     }
 
-    private function passwordRule(): PasswordRule
+    /** @return array<int, mixed> */
+    private function passwordRules(Request $request, ?Applicantdata $user = null): array
     {
-        return PasswordRule::min(8)->letters()->numbers();
+        return [
+            'required',
+            'confirmed',
+            'string',
+            'max:64',
+            PasswordRule::min(10)->mixedCase()->numbers(),
+            function (string $attribute, mixed $value, \Closure $fail) use ($request, $user): void {
+                if (! is_string($value)) {
+                    return;
+                }
+
+                $normalizedPassword = $this->normalizePasswordForCheck($value);
+
+                if (in_array($normalizedPassword, self::COMMON_PASSWORDS, true)) {
+                    $fail('Password terlalu umum. Gunakan kombinasi yang lebih unik.');
+
+                    return;
+                }
+
+                $identities = [
+                    $request->input('email'),
+                    $user?->email,
+                    $user?->nama,
+                    $user?->applicant_id,
+                    $user?->no_identitas,
+                ];
+
+                foreach ($identities as $identity) {
+                    foreach ($this->passwordIdentityFragments($identity) as $fragment) {
+                        if (str_contains($normalizedPassword, $fragment)) {
+                            $fail('Password tidak boleh memuat email, nama, applicant ID, atau nomor identitas.');
+
+                            return;
+                        }
+                    }
+                }
+            },
+        ];
+    }
+
+    private function normalizePasswordForCheck(string $value): string
+    {
+        return (string) preg_replace('/[^\p{L}\p{N}]+/u', '', Str::lower($value));
+    }
+
+    /** @return list<string> */
+    private function passwordIdentityFragments(?string $identity): array
+    {
+        $identity = trim((string) $identity);
+        if ($identity === '') {
+            return [];
+        }
+
+        $values = [$identity];
+        if (str_contains($identity, '@')) {
+            $values[] = Str::before($identity, '@');
+        }
+        $values = array_merge($values, preg_split('/\s+/u', $identity) ?: []);
+
+        return array_values(array_unique(array_filter(
+            array_map(fn (string $value): string => $this->normalizePasswordForCheck($value), $values),
+            fn (string $value): bool => mb_strlen($value) >= 4,
+        )));
     }
 
     public function register(Request $request): JsonResponse
@@ -64,7 +136,7 @@ class AuthController extends Controller
                 'required', 'email:rfc', 'max:255',
                 Rule::unique('applicantdatas', 'email')->where('company_id', $this->companyId()),
             ],
-            'password' => ['required', 'confirmed', $this->passwordRule()],
+            'password' => $this->passwordRules($request),
         ], ApplicantRules::messages(), ApplicantRules::attributes());
 
         $user = Applicantdata::create([
@@ -224,13 +296,14 @@ class AuthController extends Controller
     public function resetPassword(Request $request): JsonResponse
     {
         $this->normalizeEmail($request);
+        $user = $this->applicants()->where('email', $request->input('email'))->first();
+
         $data = $request->validate([
             'token'    => ['required', 'string', 'size:64'],
             'email'    => ['required', 'email'],
-            'password' => ['required', 'confirmed', $this->passwordRule()],
+            'password' => $this->passwordRules($request, $user),
         ], ApplicantRules::messages(), ApplicantRules::attributes());
 
-        $user = $this->applicants()->where('email', $data['email'])->first();
         $row  = $user ? DB::table('applicant_password_resets')->where('applicant_data_id', $user->id)->first() : null;
 
         $valid = $row

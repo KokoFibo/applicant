@@ -23,7 +23,7 @@ const tenant = useTenantStore()
       class="font-display text-lg font-semibold leading-tight tracking-tight"
       :class="[light ? 'text-white' : 'text-graphite-900', compactOnMobile ? 'hidden sm:inline' : '']"
     >
-      <!-- Nama selalu berasal dari companies.name melalui respons API tenant. -->
+      <!-- Nama selalu berasal dari tenants.name melalui respons API tenant. -->
       {{ tenant.name }}
     </span>
   </span>
